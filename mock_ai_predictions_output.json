@@ -1,0 +1,493 @@
+{
+  "category": "Dishwasher",
+  "source": "Mock output - generated because run_batch_extraction.py failed (gemini-2.5-flash model deprecated/404). Structure mirrors extraction.py's per-field -> CSV row pipeline so Nidhi's validation layer can run against it unchanged.",
+  "owner": "Shraddha Sharma - AI/ML Extraction",
+  "items": [
+    {
+      "Mfg_Part_Num": "PDSH4816AF",
+      "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "brand": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "mpn": {
+          "value": "PDSH4816AF",
+          "evidence": "PDSH4816AF",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": "Display Only",
+          "evidence": "Display Only",
+          "confidence": 0.95
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "PDSH4816AF",
+        "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+        "pred_manufacturer": "",
+        "pred_brand": "",
+        "pred_mpn": "PDSH4816AF",
+        "pred_classpath": "Dishwasher > Stainless Steel > Display Only",
+        "pred_short_description": "Dishwasher in stainless steel finish - display only",
+        "evidence": "mpn: 'PDSH4816AF'; finish_color: 'SS'; display_status: 'Display Only'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "WDTS7024RZ",
+      "Part_Desc": "WDTS7024RZ Dishwasher SS - Display Only",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "brand": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "mpn": {
+          "value": "WDTS7024RZ",
+          "evidence": "WDTS7024RZ",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": "Display Only",
+          "evidence": "Display Only",
+          "confidence": 0.95
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "WDTS7024RZ",
+        "Part_Desc": "WDTS7024RZ Dishwasher SS - Display Only",
+        "pred_manufacturer": "",
+        "pred_brand": "",
+        "pred_mpn": "WDTS7024RZ",
+        "pred_classpath": "Dishwasher > Stainless Steel > Display Only",
+        "pred_short_description": "Dishwasher in stainless steel finish - display only",
+        "evidence": "mpn: 'WDTS7024RZ'; finish_color: 'SS'; display_status: 'Display Only'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "KDFM404KPS",
+      "Part_Desc": "KDFM404KPS Dishwasher SS",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "brand": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "mpn": {
+          "value": "KDFM404KPS",
+          "evidence": "KDFM404KPS",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "KDFM404KPS",
+        "Part_Desc": "KDFM404KPS Dishwasher SS",
+        "pred_manufacturer": "",
+        "pred_brand": "",
+        "pred_mpn": "KDFM404KPS",
+        "pred_classpath": "Dishwasher > Stainless Steel",
+        "pred_short_description": "Dishwasher in stainless steel finish",
+        "evidence": "mpn: 'KDFM404KPS'; finish_color: 'SS'",
+        "confidence": 0.87,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "PDT715SYVFS",
+      "Part_Desc": "PDT715SYVFS Ge Dishwasher SS",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": "GE",
+          "evidence": "Ge",
+          "confidence": 0.95
+        },
+        "brand": {
+          "value": "GE",
+          "evidence": "Ge",
+          "confidence": 0.9
+        },
+        "mpn": {
+          "value": "PDT715SYVFS",
+          "evidence": "PDT715SYVFS",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "PDT715SYVFS",
+        "Part_Desc": "PDT715SYVFS Ge Dishwasher SS",
+        "pred_manufacturer": "GE",
+        "pred_brand": "GE",
+        "pred_mpn": "PDT715SYVFS",
+        "pred_classpath": "Dishwasher > GE > Stainless Steel",
+        "pred_short_description": "GE dishwasher in stainless steel finish",
+        "evidence": "manufacturer: 'Ge'; mpn: 'PDT715SYVFS'; finish_color: 'SS'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "LDPH5554D",
+      "Part_Desc": "LDPH5554D LG Dishwasher BSS",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": "LG",
+          "evidence": "LG",
+          "confidence": 0.95
+        },
+        "brand": {
+          "value": "LG",
+          "evidence": "LG",
+          "confidence": 0.9
+        },
+        "mpn": {
+          "value": "LDPH5554D",
+          "evidence": "LDPH5554D",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Black Stainless Steel",
+          "evidence": "BSS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "LDPH5554D",
+        "Part_Desc": "LDPH5554D LG Dishwasher BSS",
+        "pred_manufacturer": "LG",
+        "pred_brand": "LG",
+        "pred_mpn": "LDPH5554D",
+        "pred_classpath": "Dishwasher > LG > Black Stainless Steel",
+        "pred_short_description": "LG dishwasher in black stainless steel finish",
+        "evidence": "manufacturer: 'LG'; mpn: 'LDPH5554D'; finish_color: 'BSS'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "PDD415PYYFS",
+      "Part_Desc": "PDD415PYYFS GE Dishwasher SS",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": "GE",
+          "evidence": "GE",
+          "confidence": 0.95
+        },
+        "brand": {
+          "value": "GE",
+          "evidence": "GE",
+          "confidence": 0.9
+        },
+        "mpn": {
+          "value": "PDD415PYYFS",
+          "evidence": "PDD415PYYFS",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "PDD415PYYFS",
+        "Part_Desc": "PDD415PYYFS GE Dishwasher SS",
+        "pred_manufacturer": "GE",
+        "pred_brand": "GE",
+        "pred_mpn": "PDD415PYYFS",
+        "pred_classpath": "Dishwasher > GE > Stainless Steel",
+        "pred_short_description": "GE dishwasher in stainless steel finish",
+        "evidence": "manufacturer: 'GE'; mpn: 'PDD415PYYFS'; finish_color: 'SS'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "KDTS424SBE",
+      "Part_Desc": "KDTS424SBE Kitchen Aid Dishwasher Bk",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": "KitchenAid",
+          "evidence": "Kitchen Aid",
+          "confidence": 0.95
+        },
+        "brand": {
+          "value": "KitchenAid",
+          "evidence": "Kitchen Aid",
+          "confidence": 0.9
+        },
+        "mpn": {
+          "value": "KDTS424SBE",
+          "evidence": "KDTS424SBE",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Black",
+          "evidence": "Bk",
+          "confidence": 0.8
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "KDTS424SBE",
+        "Part_Desc": "KDTS424SBE Kitchen Aid Dishwasher Bk",
+        "pred_manufacturer": "KitchenAid",
+        "pred_brand": "KitchenAid",
+        "pred_mpn": "KDTS424SBE",
+        "pred_classpath": "Dishwasher > KitchenAid > Black",
+        "pred_short_description": "KitchenAid dishwasher in black finish",
+        "evidence": "manufacturer: 'Kitchen Aid'; mpn: 'KDTS424SBE'; finish_color: 'Bk'",
+        "confidence": 0.91,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "KDTS324SPS",
+      "Part_Desc": "KDTS324SPS Kitchen Aid Dishwasher SS",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": "KitchenAid",
+          "evidence": "Kitchen Aid",
+          "confidence": 0.95
+        },
+        "brand": {
+          "value": "KitchenAid",
+          "evidence": "Kitchen Aid",
+          "confidence": 0.9
+        },
+        "mpn": {
+          "value": "KDTS324SPS",
+          "evidence": "KDTS324SPS",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Stainless Steel",
+          "evidence": "SS",
+          "confidence": 0.75
+        },
+        "display_status": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "KDTS324SPS",
+        "Part_Desc": "KDTS324SPS Kitchen Aid Dishwasher SS",
+        "pred_manufacturer": "KitchenAid",
+        "pred_brand": "KitchenAid",
+        "pred_mpn": "KDTS324SPS",
+        "pred_classpath": "Dishwasher > KitchenAid > Stainless Steel",
+        "pred_short_description": "KitchenAid dishwasher in stainless steel finish",
+        "evidence": "manufacturer: 'Kitchen Aid'; mpn: 'KDTS324SPS'; finish_color: 'SS'",
+        "confidence": 0.9,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "KDPS624SJP",
+      "Part_Desc": "KDPS624SJP Dishwasher Juniper - Display Only",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "brand": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "mpn": {
+          "value": "KDPS624SJP",
+          "evidence": "KDPS624SJP",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": "Juniper",
+          "evidence": "Juniper",
+          "confidence": 0.9
+        },
+        "display_status": {
+          "value": "Display Only",
+          "evidence": "Display Only",
+          "confidence": 0.95
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "KDPS624SJP",
+        "Part_Desc": "KDPS624SJP Dishwasher Juniper - Display Only",
+        "pred_manufacturer": "",
+        "pred_brand": "",
+        "pred_mpn": "KDPS624SJP",
+        "pred_classpath": "Dishwasher > Juniper > Display Only",
+        "pred_short_description": "Dishwasher in Juniper color - display only",
+        "evidence": "mpn: 'KDPS624SJP'; finish_color: 'Juniper'; display_status: 'Display Only'",
+        "confidence": 0.95,
+        "trust_state": ""
+      }
+    },
+    {
+      "Mfg_Part_Num": "KDTS624SBE",
+      "Part_Desc": "KDTS624SBE Dishwasher BO Display Only",
+      "raw_extraction": {
+        "manufacturer": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "brand": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "mpn": {
+          "value": "KDTS624SBE",
+          "evidence": "KDTS624SBE",
+          "confidence": 0.99
+        },
+        "product_type": {
+          "value": "Dishwasher",
+          "evidence": "Dishwasher",
+          "confidence": 0.99
+        },
+        "finish_color": {
+          "value": null,
+          "evidence": null,
+          "confidence": 0.0
+        },
+        "display_status": {
+          "value": "Display Only",
+          "evidence": "Display Only",
+          "confidence": 0.95
+        },
+        "unresolved_code": {
+          "value": "BO",
+          "evidence": "BO",
+          "confidence": 0.3,
+          "note": "Finish/color code 'BO' present in text but not confidently resolvable to a known value - left out of finish_color per no-guess rule."
+        }
+      },
+      "csv_row": {
+        "Mfg_Part_Num": "KDTS624SBE",
+        "Part_Desc": "KDTS624SBE Dishwasher BO Display Only",
+        "pred_manufacturer": "",
+        "pred_brand": "",
+        "pred_mpn": "KDTS624SBE",
+        "pred_classpath": "Dishwasher > Display Only",
+        "pred_short_description": "Dishwasher - display only",
+        "evidence": "mpn: 'KDTS624SBE'; display_status: 'Display Only'; note: \"'BO' code present but abbreviation not confidently resolved\"",
+        "confidence": 0.97,
+        "trust_state": ""
+      }
+    }
+  ]
+}

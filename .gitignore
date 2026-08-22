@@ -1,3 +1,9 @@
-﻿.env
+.env
 *.key
 __pycache__/
+
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+node_modules/
