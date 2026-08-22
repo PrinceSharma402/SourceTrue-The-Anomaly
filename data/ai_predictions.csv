@@ -1,0 +1,11 @@
+Mfg_Part_Num,Part_Desc,pred_manufacturer,pred_brand,pred_mpn,pred_classpath,pred_short_description,evidence,confidence,trust_state
+PDSH4816AF,PDSH4816AF Dishwasher SS - Display Only,,,PDSH4816AF,Dishwasher > Stainless Steel > Display Only,PDSH4816AF Dishwasher SS - Display Only,mpn: 'PDSH4816AF'; color_finish: 'SS'; listing_status: 'Display Only'; short_description: 'PDSH4816AF Dishwasher SS - Display Only',0.95,
+WDTS7024RZ,WDTS7024RZ Dishwasher SS - Display Only,,,WDTS7024RZ,Dishwasher > Stainless Steel > Display Only,Dishwasher,mpn: 'WDTS7024RZ'; color_finish: 'SS'; listing_status: 'Display Only'; short_description: 'Dishwasher',0.95,
+KDFM404KPS,KDFM404KPS Dishwasher SS,,,KDFM404KPS,Dishwasher > Stainless Steel,KDFM404KPS Dishwasher SS,mpn: 'KDFM404KPS'; color_finish: 'SS'; short_description: 'KDFM404KPS Dishwasher SS',0.95,
+PDT715SYVFS,PDT715SYVFS Ge Dishwasher SS,,,,Dishwasher,,,0.0,
+LDPH5554D,LDPH5554D LG Dishwasher BSS,LG,LG,LDPH5554D,Dishwasher > LG > Black Stainless Steel,LDPH5554D LG Dishwasher BSS,manufacturer: 'LG'; brand: 'LG'; mpn: 'LDPH5554D'; color_finish: 'BSS'; short_description: 'LDPH5554D LG Dishwasher BSS',0.95,
+PDD415PYYFS,PDD415PYYFS GE Dishwasher SS,,GE,PDD415PYYFS,Dishwasher > GE > Stainless Steel,PDD415PYYFS GE Dishwasher SS,brand: 'GE'; mpn: 'PDD415PYYFS'; color_finish: 'SS'; short_description: 'PDD415PYYFS GE Dishwasher SS',0.97,
+KDTS424SBE,KDTS424SBE Kitchen Aid Dishwasher Bk,,,,Dishwasher,,,0.0,
+KDTS324SPS,KDTS324SPS Kitchen Aid Dishwasher SS,KitchenAid,KitchenAid,KDTS324SPS,Dishwasher > KitchenAid > Stainless Steel,KDTS324SPS Kitchen Aid Dishwasher SS,manufacturer: 'Kitchen Aid'; brand: 'Kitchen Aid'; mpn: 'KDTS324SPS'; color_finish: 'SS'; short_description: 'KDTS324SPS Kitchen Aid Dishwasher SS',0.96,
+KDPS624SJP,KDPS624SJP Dishwasher Juniper - Display Only,,,,Dishwasher,,,0.0,
+KDTS624SBE,KDTS624SBE Dishwasher BO Display Only,,,,Dishwasher,,,0.0,
