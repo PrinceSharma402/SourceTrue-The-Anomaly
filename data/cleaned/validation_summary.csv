@@ -1,0 +1,2 @@
+total_products,predicted_products,verified_products,conflicted_products,unsupported_products,human_review_required,average_validation_score,prediction_coverage,evidence_coverage,official_lov_compliance,official_uom_compliance,fallback_uom_score,evaluation_status
+10,0,0,0,10,10,,0.0,,REFERENCE_NOT_PROVIDED,REFERENCE_NOT_PROVIDED,0.89,WAITING_FOR_AI_PREDICTIONS
