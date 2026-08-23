@@ -1,0 +1,612 @@
+[
+  {
+    "Mfg_Part_Num": "PDSH4816AF",
+    "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Display Only",
+        "evidence": "Display Only",
+        "confidence": 0.73
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "PDSH4816AF",
+      "Part_Desc": "PDSH4816AF Dishwasher SS - Display Only",
+      "pred_manufacturer": "(blank)",
+      "pred_brand": null,
+      "pred_mpn": "PDSH4816AF",
+      "pred_classpath": "Dishwasher > Stainless Steel > Display Only",
+      "pred_short_description": "PDSH4816AF Dishwasher SS - Display Only",
+      "evidence": "color_finish: 'SS'; listing_status: 'Display Only'; short_description: 'PDSH4816AF Dishwasher SS - Display Only'",
+      "confidence": 0.73,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MATCH",
+      "brand": "MISSING_PREDICTION",
+      "mpn": "MATCH",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.4,
+    "source_url": "https://www.frigidaire.com/en/p/owner-center/product-support/PDSH4816AF",
+    "expected_values": {
+      "manufacturer": "Rheem Manufacturing",
+      "brand": "FRIGIDAIRE\u00ae",
+      "mpn": "PDSH4816AF",
+      "classpath": "Appliances & Consumer Electronics>Kitchen Appliances>Built-In Dishwashers",
+      "short_description": "FRIGIDAIRE\u00ae Professional Series PDSH4816AF Dishwasher With CleanBoost\u2122, Leg Mounting, 5-Wash Cycle, Stainless Steel"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "brand: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "WDTS7024RZ",
+    "Part_Desc": "WDTS7024RZ Dishwasher SS - Display Only",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Display Only",
+        "evidence": "Display Only",
+        "confidence": 0.73
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "WDTS7024RZ",
+      "Part_Desc": "WDTS7024RZ Dishwasher SS - Display Only",
+      "pred_manufacturer": null,
+      "pred_brand": null,
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > Stainless Steel > Display Only",
+      "pred_short_description": "WDTS7024RZ Dishwasher SS - Display Only",
+      "evidence": "color_finish: 'SS'; listing_status: 'Display Only'; short_description: 'WDTS7024RZ Dishwasher SS - Display Only'",
+      "confidence": 0.73,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISSING_PREDICTION",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://learnwhirlpool.com/smartsearchresults?searchtext=WDTS7024R",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "Whirlpool\u00ae",
+      "mpn": "WDTS7024RZ",
+      "classpath": "Appliances & Consumer Electronics>Kitchen Appliances>Built-In Dishwashers",
+      "short_description": "Whirlpool\u00ae Eco Series WDTS7024RZ Dishwasher, Built-in Mounting, Stainless Steel, Stainless Steel"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "KDFM404KPS",
+    "Part_Desc": "KDFM404KPS Dishwasher SS",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "KDFM404KPS",
+      "Part_Desc": "KDFM404KPS Dishwasher SS",
+      "pred_manufacturer": null,
+      "pred_brand": null,
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > Stainless Steel",
+      "pred_short_description": "KDFM404KPS Dishwasher SS",
+      "evidence": "color_finish: 'SS'; short_description: 'KDFM404KPS Dishwasher SS'",
+      "confidence": 0.65,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISSING_PREDICTION",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://www.kitchenaid.com/owners-center-pdp.KDFM404KPS.html",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "KitchenAid",
+      "mpn": "KDFM404KPS",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "44 dBA Dishwasher in PrintShield\u2122 Finish with FreeFlex\u2122 Third Rack"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "PDT715SYVFS",
+    "Part_Desc": "PDT715SYVFS Ge Dishwasher SS",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": "GE",
+        "evidence": "brand: 'Ge'; color_finish: 'SS'; short_description: 'PDT715SYVFS Ge Dishwasher SS'",
+        "confidence": 0.67
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Stainless Steel",
+        "evidence": "Stainless Steel",
+        "confidence": 0.67
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "PDT715SYVFS",
+      "Part_Desc": "PDT715SYVFS Ge Dishwasher SS",
+      "pred_manufacturer": null,
+      "pred_brand": "GE",
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > GE > Stainless Steel",
+      "pred_short_description": "PDT715SYVFS Ge Dishwasher SS",
+      "evidence": "brand: 'Ge'; color_finish: 'SS'; short_description: 'PDT715SYVFS Ge Dishwasher SS'",
+      "confidence": 0.67,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISMATCH",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://www.geappliances.com/appliance/GE-Profile-ENERGY-STAR-Fingerprint-Resistant-Top-Control-Stainless-Interior-Dishwasher-with-Microban-Antimicrobial-Technology-PDT715SYVFS",
+    "expected_values": {
+      "manufacturer": "Haier US Appliance Solutions, Inc. d/b/a GE Appliances",
+      "brand": "GE Profile",
+      "mpn": "PDT715SYVFS",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "GE Profile\u2122 ENERGY STAR\u00ae Fingerprint Resistant Top Control Stainless Interior Dishwasher with Microban\u2122 Antimicrobial Technology"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: CONFLICT | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "LDPH5554D",
+    "Part_Desc": "LDPH5554D LG Dishwasher BSS",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": "LG",
+        "evidence": "brand: 'LG'; color_finish: 'BSS'; short_description: 'LDPH5554D LG Dishwasher BSS'",
+        "confidence": 0.67
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Black Stainless Steel",
+        "evidence": "Black Stainless Steel",
+        "confidence": 0.67
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "LDPH5554D",
+      "Part_Desc": "LDPH5554D LG Dishwasher BSS",
+      "pred_manufacturer": null,
+      "pred_brand": "LG",
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > LG > Black Stainless Steel",
+      "pred_short_description": "LDPH5554D LG Dishwasher BSS",
+      "evidence": "brand: 'LG'; color_finish: 'BSS'; short_description: 'LDPH5554D LG Dishwasher BSS'",
+      "confidence": 0.67,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MATCH",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.2,
+    "source_url": "https://www.lg.com/us/support/product/lg-LDPH5554D.ABDESNA",
+    "expected_values": {
+      "manufacturer": "LG Electronics USA, Inc.",
+      "brand": "LG",
+      "mpn": "LDPH5554D",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "24 Inch Smart Top-Control Dishwasher with 1-Hour Wash & Dry, QuadWash\u00ae Pro, and Dynamic Heat"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "PDD415PYYFS",
+    "Part_Desc": "PDD415PYYFS GE Dishwasher SS",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": "GE",
+        "evidence": "brand: 'GE'; color_finish: 'SS'; short_description: 'PDD415PYYFS GE Dishwasher SS'",
+        "confidence": 0.67
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Stainless Steel",
+        "evidence": "Stainless Steel",
+        "confidence": 0.67
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "PDD415PYYFS",
+      "Part_Desc": "PDD415PYYFS GE Dishwasher SS",
+      "pred_manufacturer": null,
+      "pred_brand": "GE",
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > GE > Stainless Steel",
+      "pred_short_description": "PDD415PYYFS GE Dishwasher SS",
+      "evidence": "brand: 'GE'; color_finish: 'SS'; short_description: 'PDD415PYYFS GE Dishwasher SS'",
+      "confidence": 0.67,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISMATCH",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://www.geappliances.com/appliance/GE-Profile-Dishwasher-Double-Drawer-PDD415PYYFS",
+    "expected_values": {
+      "manufacturer": "Haier US Appliance Solutions, Inc. d/b/a GE Appliances",
+      "brand": "GE Profile",
+      "mpn": "PDD415PYYFS",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "GE Profile\u2122 Dishwasher Double Drawer"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: CONFLICT | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "KDTS424SBE",
+    "Part_Desc": "KDTS424SBE Kitchen Aid Dishwasher Bk",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": "KitchenAid",
+        "evidence": "brand: 'Kitchen Aid'; color_finish: 'Bk'; short_description: 'KDTS424SBE Kitchen Aid Dishwasher Bk'",
+        "confidence": 0.67
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Black",
+        "evidence": "Black",
+        "confidence": 0.67
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "KDTS424SBE",
+      "Part_Desc": "KDTS424SBE Kitchen Aid Dishwasher Bk",
+      "pred_manufacturer": null,
+      "pred_brand": "KitchenAid",
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > KitchenAid > Black",
+      "pred_short_description": "KDTS424SBE Kitchen Aid Dishwasher Bk",
+      "evidence": "brand: 'Kitchen Aid'; color_finish: 'Bk'; short_description: 'KDTS424SBE Kitchen Aid Dishwasher Bk'",
+      "confidence": 0.67,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MATCH",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.2,
+    "source_url": "https://www.kitchenaid.com/major-appliances/dishwashers/integrated-control/p.KDTS424SBE.html",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "KitchenAid",
+      "mpn": "KDTS424SBE",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "KitchenAid\u00ae 360\u00b0 Max Jets\u2122 Third Rack Dishwasher with ProDry System 44 dBA"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "KDTS324SPS",
+    "Part_Desc": "KDTS324SPS Kitchen Aid Dishwasher SS",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": "KitchenAid",
+        "evidence": "brand: 'Kitchen Aid'; color_finish: 'SS'; short_description: 'KDTS324SPS Kitchen Aid Dishwasher SS'",
+        "confidence": 0.67
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "Stainless Steel",
+        "evidence": "Stainless Steel",
+        "confidence": 0.67
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "KDTS324SPS",
+      "Part_Desc": "KDTS324SPS Kitchen Aid Dishwasher SS",
+      "pred_manufacturer": null,
+      "pred_brand": "KitchenAid",
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > KitchenAid > Stainless Steel",
+      "pred_short_description": "KDTS324SPS Kitchen Aid Dishwasher SS",
+      "evidence": "brand: 'Kitchen Aid'; color_finish: 'SS'; short_description: 'KDTS324SPS Kitchen Aid Dishwasher SS'",
+      "confidence": 0.67,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MATCH",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.2,
+    "source_url": "https://www.kitchenaid.com/major-appliances/dishwashers/integrated-control/p.third-level-jet-rack-dishwasher-with-40+-total-wash-jets-41-dba.kdts324sps.html",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "KitchenAid",
+      "mpn": "KDTS324SPS",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "KitchenAid\u00ae Third Level Jet Rack Dishwasher with 40+ Total Wash Jets 41 dBA"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "KDPS624SJP",
+    "Part_Desc": "KDPS624SJP Dishwasher Juniper - Display Only",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "KDPS624SJP",
+      "Part_Desc": "KDPS624SJP Dishwasher Juniper - Display Only",
+      "pred_manufacturer": null,
+      "pred_brand": null,
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > Display Only",
+      "pred_short_description": "KDPS624SJP Dishwasher Juniper - Display Only",
+      "evidence": "listing_status: 'Display Only'; short_description: 'KDPS624SJP Dishwasher Juniper - Display Only'",
+      "confidence": 0.7,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISSING_PREDICTION",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://www.kitchenaid.com/major-appliances/dishwashers/integrated-control/p.360%C2%B0-max-jets-third-rack-dishwasher-with-advanced-prodry-system,-44-dba.kdps624sjp.html",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "KitchenAid",
+      "mpn": "KDPS624SJP",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "KitchenAid\u00ae 360\u00b0 Max Jets\u2122 Third Rack Dishwasher with Advanced ProDry\u2122 System, 44 dBA"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  },
+  {
+    "Mfg_Part_Num": "KDTS624SBE",
+    "Part_Desc": "KDTS624SBE Dishwasher BO Display Only",
+    "raw_extraction": {
+      "manufacturer": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "brand": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "mpn": {
+        "value": null,
+        "evidence": null,
+        "confidence": 0.0
+      },
+      "finish_color": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      },
+      "display_status": {
+        "value": "",
+        "evidence": "",
+        "confidence": 0.0
+      }
+    },
+    "csv_row": {
+      "Mfg_Part_Num": "KDTS624SBE",
+      "Part_Desc": "KDTS624SBE Dishwasher BO Display Only",
+      "pred_manufacturer": null,
+      "pred_brand": null,
+      "pred_mpn": null,
+      "pred_classpath": "Dishwasher > Display Only",
+      "pred_short_description": "KDTS624SBE Dishwasher BO Display Only",
+      "evidence": "listing_status: 'Display Only'; short_description: 'KDTS624SBE Dishwasher BO Display Only'",
+      "confidence": 0.7,
+      "trust_state": "CONFLICTED"
+    },
+    "validation_statuses": {
+      "manufacturer": "MISSING_PREDICTION",
+      "brand": "MISSING_PREDICTION",
+      "mpn": "MISSING_PREDICTION",
+      "classpath": "MISMATCH",
+      "short_description": "MISMATCH"
+    },
+    "validation_score": 0.0,
+    "source_url": "https://www.kitchenaid.com/major-appliances/dishwashers/integrated-control/p.kitchenaid-360%C2%B0-max-jets-third-rack-dishwasher-with-advanced-prodry-system,-44-dba.kdts624sbe.html",
+    "expected_values": {
+      "manufacturer": "Whirlpool Corporation",
+      "brand": "KitchenAid",
+      "mpn": "KDTS624SBE",
+      "classpath": "Appliances & Consumer Electronics > Kitchen Appliances > Built-In Dishwashers",
+      "short_description": "KitchenAid\u00ae 360\u00b0 Max Jets\u2122 Third Rack Dishwasher with Advanced ProDry\u2122 System, 44 dBA"
+    },
+    "needs_human_review": true,
+    "issue_reasons": "manufacturer: MISSING | brand: MISSING | mpn: MISSING | classpath: CONFLICT | short_description: CONFLICT"
+  }
+]

@@ -1,1 +1,8 @@
 google-genai
+fastapi
+uvicorn
+python-multipart
+openpyxl
+pandas
+pytest
+httpx

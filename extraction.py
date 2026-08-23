@@ -47,7 +47,7 @@ import csv
 import json
 import argparse
 
-MODEL = "gemini-3.6-flash"
+MODEL = "gemini-1.5-flash"
 
 SYSTEM_PROMPT = """You are an extraction engine for SourceTrue, a product-data \
 enrichment system. You extract structured attributes from short, messy \

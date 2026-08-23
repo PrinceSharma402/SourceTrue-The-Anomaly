@@ -43,6 +43,7 @@ function navigateTo(pageName) {
 
         case "Dashboard":
             content.innerHTML = dashboardHTML;
+            renderDynamicDashboardStats();
             break;
 
         case "Enrich Product":
@@ -673,9 +674,70 @@ function productRow(
 ========================================================= */
 
 function renderReviewQueue() {
+    const products = getLiveProducts();
+    const reviewItems = [];
+    
+    products.forEach(item => {
+        if (!item.needs_human_review) return;
+        const statuses = item.validation_statuses || {};
+        const csv_row = item.csv_row || {};
+        const expected = item.expected_values || {};
+        
+        for (const [field, status] of Object.entries(statuses)) {
+            if (status === "MISMATCH" || status === "MISSING_PREDICTION") {
+                const csv_field_key = field === "short_description" ? "pred_short_description" : "pred_" + field;
+                reviewItems.push({
+                    mpn: item.Mfg_Part_Num,
+                    desc: item.Part_Desc,
+                    field: field,
+                    status: status,
+                    pred: csv_row[csv_field_key] || "(blank)",
+                    expected: expected[field] || "(blank)",
+                    source_url: item.source_url || ""
+                });
+            }
+        }
+    });
+
+    const awaitingCount = reviewItems.length;
+    const conflictsCount = reviewItems.filter(i => i.status === "MISMATCH").length;
+    const missingCount = reviewItems.filter(i => i.status === "MISSING_PREDICTION").length;
+
+    let cardsHtml = "";
+    if (reviewItems.length === 0) {
+        cardsHtml = `
+            <div class="empty-state" style="padding: 40px; text-align: center;">
+                <h2>✓ Review Queue Empty</h2>
+                <p>All attributes have been verified against acceptable manufacturer sources.</p>
+            </div>
+        `;
+    } else {
+        reviewItems.forEach((r, idx) => {
+            const statusLabel = r.status === "MISMATCH" ? "CONFLICTED" : "UNSUPPORTED";
+            const statusClass = r.status === "MISMATCH" ? "conflicted" : "unsupported";
+            const detailText = r.status === "MISMATCH" 
+                ? `Conflict detected: Predicted '${r.pred}' vs expected '${r.expected}'.` 
+                : `Missing verification: Value '${r.pred}' requires manufacturer confirmation.`;
+
+            cardsHtml += `
+                <div class="review-card">
+                    <div>
+                        <span class="badge ${statusClass}">! ${statusLabel}</span>
+                        <h3>${r.mpn} — ${r.field.toUpperCase()}</h3>
+                        <p>${detailText}</p>
+                    </div>
+                    <button
+                        class="primary-button"
+                        onclick="openReviewDetail('${r.mpn}', '${r.field}', '${escapeHtml(r.pred)}', '${escapeHtml(r.expected)}')"
+                    >
+                        Review Evidence
+                    </button>
+                </div>
+            `;
+        });
+    }
 
     content.innerHTML = `
-
         ${pageHeader(
             "HUMAN-IN-THE-LOOP",
             "Review Queue",
@@ -683,82 +745,143 @@ function renderReviewQueue() {
         )}
 
         <section class="review-summary">
-
             <div class="review-count">
                 <span>AWAITING HUMAN REVIEW</span>
-                <strong>66</strong>
+                <strong>${awaitingCount}</strong>
             </div>
-
-            <div class="review-count">
-                <span>HIGH PRIORITY</span>
-                <strong>8</strong>
-            </div>
-
             <div class="review-count">
                 <span>CONFLICTS</span>
-                <strong>1</strong>
+                <strong>${conflictsCount}</strong>
             </div>
-
+            <div class="review-count">
+                <span>UNSUPPORTED / MISSING</span>
+                <strong>${missingCount}</strong>
+            </div>
         </section>
 
         <section class="panel">
-
             <div class="panel-header">
                 <div>
                     <h2>Items requiring attention</h2>
                     <p>AI never silently resolves conflicting evidence.</p>
                 </div>
             </div>
-
-            <div class="review-card">
-
-                <div>
-                    <span class="badge conflicted">! CONFLICTED</span>
-
-                    <h3>DCB518ASTS06G — Grit</h3>
-
-                    <p>
-                        Manufacturer website reports <strong>80</strong>,
-                        while the official technical data sheet reports
-                        <strong>60</strong>.
-                    </p>
-                </div>
-
-                <button
-                    class="primary-button"
-                    onclick="openReviewDetail()"
-                >
-                    Review Evidence
-                </button>
-
-            </div>
-
-            <div class="review-card">
-
-                <div>
-                    <span class="badge unsupported">○ UNSUPPORTED</span>
-
-                    <h3>PDSH4816AF — Product Name</h3>
-
-                    <p>
-                        Parsed from the description, but manufacturer
-                        confirmation is unavailable.
-                    </p>
-                </div>
-
-                <button
-                    class="secondary-button"
-                    onclick="showReviewMessage('PDSH4816AF Product Name')"
-                >
-                    Inspect
-                </button>
-
-            </div>
-
+            ${cardsHtml}
         </section>
 
         <section id="reviewDetailArea"></section>
     `;
+}
+
+function escapeHtml(text) {
+    if (!text) return "";
+    return text.replace(/'/g, "\\'")
+               .replace(/"/g, "&quot;")
+               .replace(/</g, "&lt;")
+               .replace(/>/g, "&gt;");
+}
+
+function renderDynamicDashboardStats() {
+    const products = getLiveProducts();
+    const total = products.length;
+    const verified = products.filter(i => (i.csv_row?.trust_state || "").toUpperCase() === "VERIFIED").length;
+    const conflicted = products.filter(i => (i.csv_row?.trust_state || "").toUpperCase() === "CONFLICTED").length;
+    const unsupported = products.filter(i => (i.csv_row?.trust_state || "").toUpperCase() === "UNSUPPORTED").length;
+    
+    const hasEvidenceCount = products.filter(i => i.csv_row?.evidence).length;
+    const evidenceCoverage = total > 0 ? Math.round((hasEvidenceCount / total) * 100) : 0;
+    
+    const statCards = document.querySelectorAll(".stat-card");
+    if (statCards.length >= 5) {
+        const pCard = statCards[0];
+        if (pCard) {
+            const h3 = pCard.querySelector("h3");
+            if (h3) h3.textContent = total;
+        }
+        const vCard = statCards[1];
+        if (vCard) {
+            const h3 = vCard.querySelector("h3");
+            if (h3) h3.textContent = verified;
+        }
+        const cCard = statCards[2];
+        if (cCard) {
+            const h3 = cCard.querySelector("h3");
+            if (h3) h3.textContent = conflicted;
+        }
+        const uCard = statCards[3];
+        if (uCard) {
+            const h3 = uCard.querySelector("h3");
+            if (h3) h3.textContent = unsupported;
+        }
+        const eCard = statCards[4];
+        if (eCard) {
+            const h3 = eCard.querySelector("h3");
+            if (h3) h3.textContent = evidenceCoverage + "%";
+            const progressDiv = eCard.querySelector(".progress div");
+            if (progressDiv) progressDiv.style.width = evidenceCoverage + "%";
+        }
+    }
+    
+    const trustPanel = document.querySelector(".trust-panel");
+    if (trustPanel) {
+        const vPct = total > 0 ? Math.round((verified / total) * 100) : 0;
+        const cPct = total > 0 ? Math.round((conflicted / total) * 100) : 0;
+        const uPct = total > 0 ? 100 - vPct - cPct : 0;
+        
+        const verifiedBar = trustPanel.querySelector(".verified-bar");
+        if (verifiedBar) verifiedBar.style.width = vPct + "%";
+        
+        const conflictedBar = trustPanel.querySelector(".conflicted-bar");
+        if (conflictedBar) conflictedBar.style.width = cPct + "%";
+        
+        const unsupportedBar = trustPanel.querySelector(".unsupported-bar");
+        if (unsupportedBar) unsupportedBar.style.width = uPct + "%";
+        
+        const trustItems = trustPanel.querySelectorAll(".trust-item strong");
+        if (trustItems.length >= 3) {
+            trustItems[0].textContent = `${verified} · ${vPct}%`;
+            trustItems[1].textContent = `${conflicted} · ${cPct}%`;
+            trustItems[2].textContent = `${unsupported} · ${uPct}%`;
+        }
+    }
+    
+    const activityTable = document.querySelector(".activity-panel .table");
+    if (activityTable) {
+        const header = activityTable.querySelector(".table-header");
+        let html = header ? header.outerHTML : "";
+        
+        const recent = products.slice(0, 5);
+        if (recent.length === 0) {
+            html += `
+                <div class="table-row">
+                    <div style="grid-column: span 4; text-align: center; padding: 20px;">
+                        No products processed yet.
+                    </div>
+                </div>
+            `;
+        } else {
+            recent.forEach(item => {
+                const row = item.csv_row || {};
+                const stateClass = candidateTrustClass(item);
+                const stateLabel = candidateTrustLabel(item);
+                
+                html += `
+                    <div class="table-row">
+                        <div>
+                            <strong>${item.Part_Desc}</strong>
+                            <small>${row.pred_classpath || "Classpath pending"}</small>
+                        </div>
+                        <span>${item.Mfg_Part_Num}</span>
+                        <span>${row.pred_manufacturer || "Not extracted"}</span>
+                        <span class="badge ${stateClass}">
+                            ${stateClass === "pending" ? "◌ PENDING" : stateLabel}
+                        </span>
+                    </div>
+                `;
+            });
+        }
+        activityTable.innerHTML = html;
+    }
 }
 
 
@@ -2391,228 +2514,133 @@ function candidateTrustClass(item) {
     return "pending";
 }
 
-
 /* ---------------------------------------------------------
    JSON-BACKED ENRICHMENT
 --------------------------------------------------------- */
 
-function startEnrichment() {
-
-    const mpn =
-        document.getElementById("mpnInput").value.trim()
-        || "PDSH4816AF";
-
-    const descriptionInput =
-        document.getElementById("descriptionInput").value.trim();
-
-    const result =
-        document.getElementById("enrichmentResult");
-
+async function startEnrichment() {
+    const mpn = document.getElementById("mpnInput").value.trim();
+    const description = document.getElementById("descriptionInput").value.trim();
+    
+    if (!mpn || !description) {
+        alert("Please enter both MPN and Description.");
+        return;
+    }
+    
+    const result = document.getElementById("enrichmentResult");
     if (!result) return;
-
-    const item = getMockProductByMPN(mpn);
-
-    const description =
-        descriptionInput ||
-        item?.Part_Desc ||
-        "Product description unavailable";
-
+    
     result.innerHTML = `
         <div class="processing-card">
             <div class="spinner"></div>
             <div>
-                <strong>Enriching ${mpn}...</strong>
-                <p>
-                    Reading AI candidate extraction and preparing it
-                    for deterministic validation.
-                </p>
+                <strong>Enriching ${mpn} via Gemini...</strong>
+                <p>Running AI extraction pipeline and validation checks in real time.</p>
             </div>
         </div>
     `;
-
-    setTimeout(() => {
-
-        if (!item) {
-            result.innerHTML = `
-                <div class="panel result-panel">
-                    <div class="result-header">
-                        <div>
-                            <p class="eyebrow">NO MOCK MATCH</p>
-                            <h2>${description}</h2>
-                            <p class="muted">MPN: ${mpn}</p>
-                        </div>
-                        <span class="badge unsupported">
-                            ○ PENDING VALIDATION
-                        </span>
-                    </div>
-
-                    <p>
-                        No matching record was found in
-                        <strong>mock_ai_predictions_output.json</strong>.
-                        The backend integration can supply this product later.
-                    </p>
-                </div>
-            `;
-            return;
+    
+    try {
+        const response = await fetch("/api/enrich", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mpn, description })
+        });
+        
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || "Enrichment failed");
         }
-
+        
+        const item = await response.json();
+        
+        // Reload products data in background
+        await loadSourceTrueMockData();
+        
         const row = item.csv_row || {};
         const raw = item.raw_extraction || {};
-
-        const manufacturer =
-            row.pred_manufacturer || "Not extracted";
-
-        const brand =
-            row.pred_brand || "Not extracted";
-
-        const classpath =
-            row.pred_classpath || "Not available";
-
-        const shortDescription =
-            row.pred_short_description || description;
-
-        const confidence =
-            Math.round((Number(row.confidence) || 0) * 100);
-
-        const finish =
-            raw.finish_color?.value || "Not extracted";
-
-        const displayStatus =
-            raw.display_status?.value || "Not extracted";
-
-        const evidence =
-            row.evidence || "No evidence supplied";
-
-        const trustLabel =
-            candidateTrustLabel(item);
-
-        const trustClass =
-            candidateTrustClass(item);
-
+        
+        const manufacturer = row.pred_manufacturer || "Not extracted";
+        const brand = row.pred_brand || "Not extracted";
+        const classpath = row.pred_classpath || "Not available";
+        const shortDescription = row.pred_short_description || description;
+        const confidence = Math.round((Number(row.confidence) || 0) * 100);
+        
+        const finish = raw.finish_color?.value || "Not extracted";
+        const displayStatus = raw.display_status?.value || "Not extracted";
+        const evidence = row.evidence || "No evidence supplied";
+        
+        const trustLabel = row.trust_state || "PENDING";
+        const trustClass = candidateTrustClass(item);
+        
         result.innerHTML = `
             <div class="panel result-panel">
-
                 <div class="result-header">
-
                     <div>
-                        <p class="eyebrow">
-                            AI CANDIDATE EXTRACTION
-                        </p>
-
+                        <p class="eyebrow">AI ENRICHMENT COMPLETE</p>
                         <h2>${shortDescription}</h2>
-
-                        <p class="muted">
-                            MPN: ${row.pred_mpn || mpn}
-                        </p>
+                        <p class="muted">MPN: ${row.pred_mpn || mpn}</p>
                     </div>
-
                     <span class="badge ${trustClass}">
-                        ${trustClass === "pending"
-                            ? "◌ PENDING VALIDATION"
-                            : trustLabel}
+                        ${trustLabel}
                     </span>
-
                 </div>
-
+                
                 <div class="result-grid">
-
                     <div class="result-attribute">
                         <span>Manufacturer</span>
                         <strong>${manufacturer}</strong>
-                        <small>
-                            AI candidate · confidence ${
-                                raw.manufacturer?.confidence
-                                    ? Math.round(raw.manufacturer.confidence * 100) + "%"
-                                    : "0%"
-                            }
-                        </small>
+                        <small>Validation status: ${item.validation_statuses?.manufacturer || "UNCHECKED"}</small>
                     </div>
-
                     <div class="result-attribute">
                         <span>Brand</span>
                         <strong>${brand}</strong>
-                        <small>
-                            AI candidate · confidence ${
-                                raw.brand?.confidence
-                                    ? Math.round(raw.brand.confidence * 100) + "%"
-                                    : "0%"
-                            }
-                        </small>
+                        <small>Validation status: ${item.validation_statuses?.brand || "UNCHECKED"}</small>
                     </div>
-
                     <div class="result-attribute">
                         <span>Classpath</span>
                         <strong>${classpath}</strong>
-                        <small>
-                            Candidate taxonomy from AI extraction
-                        </small>
+                        <small>Validation status: ${item.validation_statuses?.classpath || "UNCHECKED"}</small>
                     </div>
-
                     <div class="result-attribute">
                         <span>Finish / Color</span>
                         <strong>${finish}</strong>
-                        <small>
-                            Evidence: ${
-                                raw.finish_color?.evidence || "none"
-                            }
-                        </small>
+                        <small>Evidence: ${raw.finish_color?.evidence || "none"}</small>
                     </div>
-
                     <div class="result-attribute">
                         <span>Display Status</span>
                         <strong>${displayStatus}</strong>
-                        <small>
-                            Evidence: ${
-                                raw.display_status?.evidence || "none"
-                            }
-                        </small>
+                        <small>Evidence: ${raw.display_status?.evidence || "none"}</small>
                     </div>
-
                     <div class="result-attribute">
                         <span>AI Confidence</span>
                         <strong>${confidence}%</strong>
-                        <small>
-                            Candidate confidence — not final trust score
-                        </small>
+                        <small>Overall validation score: ${Math.round(item.validation_score * 100)}%</small>
                     </div>
-
                 </div>
-
+                
                 <div class="evidence-strip">
-
                     <strong>Evidence captured</strong>
-
                     <span>${evidence}</span>
-
-                    <div class="progress">
-                        <div style="width:${confidence}%"></div>
-                    </div>
-
                 </div>
-
-                <div class="processing-card">
-                    <strong>Next stage: deterministic validation</strong>
-                    <p>
-                        This JSON contains AI extraction candidates.
-                        Validation, LOV/UOM checks and final trust state
-                        must come from the validation/integration layer.
-                    </p>
-                </div>
-
             </div>
         `;
-
-    }, 700);
+    } catch (error) {
+        result.innerHTML = `
+            <div class="panel result-panel">
+                <h3 class="orange-text">Enrichment Error</h3>
+                <p>${error.message}</p>
+            </div>
+        `;
+    }
 }
-
 
 /* ---------------------------------------------------------
    JSON-BACKED PRODUCTS
 --------------------------------------------------------- */
 
 function renderProducts() {
-
-    const products = getMockProducts();
+    const products = getLiveProducts();
 
     content.innerHTML = `
         ${pageHeader(
@@ -2621,14 +2649,13 @@ function renderProducts() {
             "Browse AI-extracted candidate records before deterministic validation."
         )}
 
-        <div class="toolbar">
-
+        <div class="toolbar" style="display: flex; gap: 15px; align-items: center;">
             <input
                 class="form-input"
                 id="productSearch"
                 placeholder="Search products or MPN..."
+                style="flex: 1;"
             >
-
             <select class="form-input" id="trustFilter">
                 <option value="All">All states</option>
                 <option value="Pending">Pending validation</option>
@@ -2636,20 +2663,19 @@ function renderProducts() {
                 <option value="Conflicted">Conflicted</option>
                 <option value="Unsupported">Unsupported</option>
             </select>
-
+            <button class="secondary-button" onclick="window.open('/api/export', '_blank')">
+                ↓ Export Catalogue (CSV)
+            </button>
         </div>
 
         <section class="panel product-table">
-
             <div class="table-header">
                 <span>PRODUCT</span>
                 <span>MPN</span>
                 <span>MANUFACTURER</span>
                 <span>STATE</span>
             </div>
-
             <div id="jsonProductRows"></div>
-
         </section>
     `;
 
@@ -2663,7 +2689,6 @@ function renderProducts() {
         const selected = filter.value;
 
         const filtered = products.filter(item => {
-
             const row = item.csv_row || {};
             const state = candidateTrustLabel(item).toLowerCase();
 
@@ -2691,9 +2716,7 @@ function renderProducts() {
 }
 
 function renderJSONProductRows(products) {
-
     const container = document.getElementById("jsonProductRows");
-
     if (!container) return;
 
     if (!products.length) {
@@ -2707,43 +2730,32 @@ function renderJSONProductRows(products) {
     }
 
     container.innerHTML = products.map(item => {
-
         const row = item.csv_row || {};
         const stateClass = candidateTrustClass(item);
         const stateLabel = candidateTrustLabel(item);
 
         return `
-            <div class="product-row">
-
+            <div class="product-row product-clickable" onclick="showProductDetail('${item.Mfg_Part_Num}')">
                 <div>
                     <strong>${item.Part_Desc}</strong>
                     <small>${row.pred_classpath || "Classpath pending"}</small>
                 </div>
-
                 <span>${item.Mfg_Part_Num}</span>
-
                 <span>${row.pred_manufacturer || "Not extracted"}</span>
-
                 <span class="badge ${stateClass}">
-                    ${stateClass === "pending"
-                        ? "◌ PENDING"
-                        : stateLabel}
+                    ${stateClass === "pending" ? "◌ PENDING" : stateLabel}
                 </span>
-
             </div>
         `;
-
     }).join("");
 }
-
 
 /* ---------------------------------------------------------
    JSON-BACKED BATCH PROCESSING
 --------------------------------------------------------- */
 
 function renderBatchProcessing() {
-
-    const count = getMockProducts().length;
+    const count = getLiveProducts().length;
 
     content.innerHTML = `
         ${pageHeader(
@@ -2753,293 +2765,514 @@ function renderBatchProcessing() {
         )}
 
         <section class="panel upload-panel">
-
             <div class="upload-zone">
-
                 <div class="upload-icon">↑</div>
-
                 <h2>Upload product dataset</h2>
-
-                <p>
-                    Upload your CSV or Excel dataset to begin processing.
-                </p>
-
+                <p>Upload your CSV or Excel dataset to begin processing.</p>
                 <button
                     class="secondary-button"
                     onclick="openDatasetPicker()"
                 >
                     Choose Dataset
                 </button>
-
-                <small>
-                    Supported: .xlsx · .xls · .csv
-                </small>
-
+                <small>Supported: .xlsx · .xls · .csv</small>
             </div>
-
         </section>
 
         <section class="panel">
-
             <div class="panel-header">
-
                 <div>
                     <h2>AI extraction payload</h2>
                     <p>
-                        ${count} candidate records loaded from
-                        <strong>mock_ai_predictions_output.json</strong>
+                        ${count} candidate records loaded from the active database.
                     </p>
                 </div>
-
                 <span class="badge verified">
-                    ✓ JSON READY
+                    ✓ ACTIVE DATABASE
                 </span>
-
             </div>
-
             <div class="batch-row">
-
                 <div>
                     <strong>Dishwasher category</strong>
-                    <small>
-                        Owner: ${sourceTrueMockData?.owner || "AI/ML Extraction"}
-                    </small>
+                    <small>Owner: Prince - Integration Engine</small>
                 </div>
-
-                <span>
-                    ${count} records
-                </span>
-
+                <span>${count} records</span>
                 <button
                     class="primary-button"
-                    onclick="simulateMockBatchProcessing()"
+                    onclick="runLiveBatchProcessing()"
                 >
-                    Run Validation Demo
+                    Run Live Pipeline
                 </button>
-
             </div>
-
         </section>
 
         <section id="batchRunArea"></section>
 
         <section class="stats-grid batch-stats">
-
             <div class="stat-card">
-                <p>AI RECORDS</p>
+                <p>ACTIVE RECORDS</p>
                 <h3>${count}</h3>
-                <span>Candidate records from teammate JSON</span>
+                <span>Current catalog database size</span>
             </div>
-
             <div class="stat-card">
                 <p>PROCESSED</p>
                 <h3 class="green-text">${count}</h3>
-                <span>Loaded into frontend demo</span>
+                <span>Evaluated by validation engine</span>
             </div>
-
             <div class="stat-card">
-                <p>MANUFACTURER FOUND</p>
+                <p>MANUFACTURER MATCHED</p>
                 <h3 class="green-text">${
-                    getMockProducts().filter(
-                        item => item.csv_row?.pred_manufacturer
+                    getLiveProducts().filter(
+                        item => item.validation_statuses?.manufacturer === "MATCH"
                     ).length
                 }</h3>
-                <span>AI candidate values</span>
+                <span>Verified values</span>
             </div>
-
             <div class="stat-card">
-                <p>NO MANUFACTURER</p>
+                <p>REVIEWS QUEUED</p>
                 <h3 class="orange-text">${
-                    getMockProducts().filter(
-                        item => !item.csv_row?.pred_manufacturer
+                    getLiveProducts().filter(
+                        item => item.needs_human_review
                     ).length
                 }</h3>
-                <span>Requires validation / enrichment</span>
+                <span>Requires manual overrides</span>
             </div>
-
-        </section>
-
-        <section class="panel">
-
-            <div class="panel-header">
-                <div>
-                    <h2>Processing history</h2>
-                    <p>Frontend demo payload</p>
-                </div>
-            </div>
-
-            <div class="batch-row">
-
-                <div>
-                    <strong>mock_ai_predictions_output.json</strong>
-                    <small>${count} products · AI candidate payload</small>
-                </div>
-
-                <span class="badge verified">
-                    ✓ LOADED
-                </span>
-
-                <span>${count} / ${count}</span>
-
-            </div>
-
         </section>
     `;
 }
 
-function simulateMockBatchProcessing() {
+async function runLiveBatchProcessing() {
+    const runArea = document.getElementById("batchRunArea");
+    if (!runArea) return;
 
-    const area = document.getElementById("batchRunArea");
+    runArea.innerHTML = `
+        <section class="panel processing-card">
+            <div class="spinner"></div>
+            <div style="flex:1">
+                <strong>Running live default pipeline...</strong>
+                <p>Executing AI extraction, taxonomy alignment, and ground truth validation.</p>
+            </div>
+        </section>
+    `;
 
+    try {
+        const response = await fetch("/api/process-default", {
+            method: "POST"
+        });
+
+        if (!response.ok) {
+            throw new Error("Default pipeline run failed");
+        }
+
+        const data = await response.json();
+        await loadSourceTrueMockData();
+        renderBatchProcessing();
+        
+        runArea.innerHTML = `
+            <section class="panel result-panel">
+                <div class="result-header">
+                    <div>
+                        <p class="eyebrow">PROCESSING COMPLETE</p>
+                        <h2>Default dataset processed successfully.</h2>
+                        <p class="muted">${data.filename} · ${data.items.length} records evaluated.</p>
+                    </div>
+                    <span class="badge verified">✓ COMPLETE</span>
+                </div>
+            </section>
+        `;
+    } catch (err) {
+        runArea.innerHTML = `
+            <section class="panel result-panel">
+                <h3 class="orange-text">Pipeline Error</h3>
+                <p>${err.message}</p>
+            </section>
+        `;
+    }
+}
+
+async function startBatchProcessing(file) {
+    const runArea = document.getElementById("batchRunArea");
+    if (!runArea) return;
+
+    const fileName = file.name;
+    runArea.innerHTML = `
+        <section class="panel processing-card batch-processing-card">
+            <div class="processing-header">
+                <div class="spinner"></div>
+                <div>
+                    <p class="eyebrow">TRUST PIPELINE RUNNING</p>
+                    <h2>Uploading and processing ${fileName}...</h2>
+                    <p class="muted">Running AI extraction, attribute normalization, and reference checking.</p>
+                </div>
+            </div>
+        </section>
+    `;
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+        const response = await fetch("/api/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            const err = await response.json();
+            throw new Error(err.detail || "Upload failed");
+        }
+
+        const data = await response.json();
+        await loadSourceTrueMockData();
+        renderBatchProcessing();
+
+        runArea.innerHTML = `
+            <section class="panel result-panel batch-complete">
+                <div class="result-header">
+                    <div>
+                        <p class="eyebrow">BATCH COMPLETE</p>
+                        <h2>Dataset processed successfully.</h2>
+                        <p class="muted">${fileName} · ${data.items.length} products evaluated.</p>
+                    </div>
+                    <span class="badge verified">✓ COMPLETED</span>
+                </div>
+                
+                <div class="result-grid">
+                    <div class="result-attribute">
+                        <span>Products processed</span>
+                        <strong>${data.items.length}</strong>
+                        <small>100% of the uploaded batch</small>
+                    </div>
+                    <div class="result-attribute">
+                        <span>Verified products</span>
+                        <strong>${data.metrics.verified_products}</strong>
+                        <small>Evidence-backed values</small>
+                    </div>
+                    <div class="result-attribute conflicted-box">
+                        <span>Needs review</span>
+                        <strong>${data.metrics.human_review_required}</strong>
+                        <small>Conflicts or Unsupported fields</small>
+                    </div>
+                    <div class="result-attribute">
+                        <span>Unsupported</span>
+                        <strong>${data.metrics.unsupported_products}</strong>
+                        <small>Withheld rather than guessed</small>
+                    </div>
+                </div>
+                
+                <div class="result-actions">
+                    <button class="primary-button" onclick="goToPage('Products')">
+                        View Products
+                    </button>
+                    <button class="secondary-button" onclick="goToPage('Review Queue')">
+                        Review Conflicts
+                    </button>
+                </div>
+            </section>
+        `;
+    } catch (err) {
+        runArea.innerHTML = `
+            <section class="panel result-panel">
+                <h3 class="orange-text">Batch Error</h3>
+                <p>${err.message}</p>
+            </section>
+        `;
+    }
+}
+
+function openReviewDetail(mpn, field, pred, expected) {
+    const area = document.getElementById("reviewDetailArea");
     if (!area) return;
 
-    let progress = 0;
+    area.innerHTML = `
+        <section class="panel review-detail">
+            <div class="panel-header">
+                <div>
+                    <p class="eyebrow">HUMAN DECISION REQUIRED</p>
+                    <h2>${field.toUpperCase()} — ${mpn}</h2>
+                    <p>Select the correct verified value for this attribute.</p>
+                </div>
+                <span class="badge conflicted">! DECISION REQUIRED</span>
+            </div>
+
+            <div class="evidence-sources">
+                <div class="source-box">
+                    <strong>AI Candidate Value</strong>
+                    <p>Extracted: <b>${pred || "(blank)"}</b></p>
+                    <small>Gemini LLM prediction</small>
+                </div>
+                <div class="source-box">
+                    <strong>Ground Truth Reference</strong>
+                    <p>Expected: <b>${expected || "(blank)"}</b></p>
+                    <small>Official technical record</small>
+                </div>
+            </div>
+
+            <div class="result-actions">
+                <button
+                    class="primary-button"
+                    onclick="resolveReview('${mpn}', '${field}', '${pred}')"
+                >
+                    Accept Candidate
+                </button>
+                <button
+                    class="secondary-button"
+                    onclick="resolveReview('${mpn}', '${field}', '${expected}')"
+                >
+                    Accept Expected
+                </button>
+                <button
+                    class="secondary-button"
+                    onclick="resolveReview('${mpn}', '${field}', '')"
+                >
+                    Withhold / Keep Blank
+                </button>
+            </div>
+            <div id="reviewDecisionMessage"></div>
+        </section>
+    `;
+
+    area.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function resolveReview(mpn, field, acceptedValue) {
+    const message = document.getElementById("reviewDecisionMessage");
+    if (!message) return;
+
+    message.innerHTML = `
+        <div class="processing-card">
+            <div class="spinner"></div>
+            <strong>Saving decision to backend...</strong>
+        </div>
+    `;
+
+    try {
+        const response = await fetch("/api/review/resolve", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ mpn, field, accepted_value: acceptedValue })
+        });
+
+        if (!response.ok) {
+            throw new Error("Failed to save decision");
+        }
+
+        const data = await response.json();
+        await loadSourceTrueMockData();
+        
+        message.innerHTML = `
+            <div class="processing-card">
+                <strong>✓ Decision recorded</strong>
+                <p>Saved override: ${field} = ${acceptedValue || "withheld"}. Re-loading review queue...</p>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            renderReviewQueue();
+        }, 1000);
+    } catch (err) {
+        message.innerHTML = `
+            <div class="processing-card">
+                <strong class="orange-text">Save Error</strong>
+                <p>${err.message}</p>
+            </div>
+        `;
+    }
+}
+
+function showReviewMessage(item) {
+    const area = document.getElementById("reviewDetailArea");
+    if (!area) return;
 
     area.innerHTML = `
         <section class="panel processing-card">
+            <strong>Review required</strong>
+            <p>${item} cannot be verified from an acceptable manufacturer source.</p>
+        </section>
+    `;
+    area.scrollIntoView({ behavior: "smooth", block: "start" });
+}
 
-            <div class="spinner"></div>
+/* =========================================================
+   GLOBAL STATE AND LOADER
+========================================================= */
 
-            <div style="flex:1">
+let liveProductsData = [];
 
-                <strong>Running SourceTrue validation demo...</strong>
+async function loadSourceTrueMockData() {
+    try {
+        const response = await fetch("mock_ai_predictions_output.json", {
+            cache: "no-store"
+        });
 
-                <p id="batchStage">
-                    Reading AI candidate records...
-                </p>
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
 
-                <div class="progress">
-                    <div id="batchProgress" style="width:0%"></div>
+        sourceTrueMockData = await response.json();
+        liveProductsData = sourceTrueMockData.items || [];
+        sourceTrueDataStatus = "READY";
+        console.log(`SourceTrue live data loaded: ${liveProductsData.length} items`);
+        
+        const activeNav = document.querySelector(".nav-item.active");
+        if (activeNav) {
+            const text = activeNav.querySelector("span:last-child")?.textContent.trim();
+            if (text === "Dashboard") {
+                renderDynamicDashboardStats();
+            }
+        }
+    } catch (error) {
+        sourceTrueDataStatus = "ERROR";
+        console.warn("SourceTrue could not load database.", error);
+    }
+}
+
+function getMockProductByMPN(mpn) {
+    if (!sourceTrueMockData?.items) return null;
+    return sourceTrueMockData.items.find(
+        item => item.Mfg_Part_Num?.toLowerCase() === mpn.toLowerCase()
+    ) || null;
+}
+
+function getMockProducts() {
+    return sourceTrueMockData?.items || [];
+}
+
+function getLiveProducts() {
+    if (liveProductsData && liveProductsData.length > 0) {
+        return liveProductsData;
+    }
+    return getMockProducts();
+}
+
+function candidateTrustLabel(item) {
+    const row = item?.csv_row || {};
+    if (row.trust_state) {
+        return row.trust_state;
+    }
+    return "PENDING VALIDATION";
+}
+
+function candidateTrustClass(item) {
+    const state = candidateTrustLabel(item).toUpperCase();
+    if (state.includes("VERIFIED")) return "verified";
+    if (state.includes("CONFLICT")) return "conflicted";
+    if (state.includes("UNSUPPORTED")) return "unsupported";
+    return "pending";
+}
+
+loadSourceTrueMockData();
+
+function showProductDetail(mpn = "") {
+    const area = document.getElementById("productDetailArea");
+    if (!area) {
+        goToPage("Products");
+        setTimeout(() => showProductDetail(mpn), 50);
+        return;
+    }
+
+    const item = getLiveProducts().find(p => p.Mfg_Part_Num === mpn) || getMockProductByMPN(mpn);
+    if (!item) {
+        area.innerHTML = `
+            <div class="panel result-panel">
+                <h3 class="orange-text">Product Detail Error</h3>
+                <p>Product with MPN ${mpn} not found.</p>
+            </div>
+        `;
+        return;
+    }
+
+    const row = item.csv_row || {};
+    const raw = item.raw_extraction || {};
+    const manufacturer = row.pred_manufacturer || "Not extracted";
+    const brand = row.pred_brand || "Not extracted";
+    const classpath = row.pred_classpath || "Not available";
+    const shortDescription = row.pred_short_description || item.Part_Desc;
+    const confidence = Math.round((Number(row.confidence) || 0) * 100);
+    const validationScore = Math.round((Number(item.validation_score) || 0) * 100);
+    const trustLabel = row.trust_state || "PENDING";
+    const trustClass = candidateTrustClass(item);
+    
+    const mfrStatus = item.validation_statuses?.manufacturer || "UNCHECKED";
+    const brandStatus = item.validation_statuses?.brand || "UNCHECKED";
+    const classpathStatus = item.validation_statuses?.classpath || "UNCHECKED";
+    
+    const mfrStatusClass = mfrStatus === "MATCH" ? "verified" : (mfrStatus === "MISMATCH" ? "conflicted" : "unsupported");
+    const brandStatusClass = brandStatus === "MATCH" ? "verified" : (brandStatus === "MISMATCH" ? "conflicted" : "unsupported");
+    const classpathStatusClass = classpathStatus === "MATCH" ? "verified" : (classpathStatus === "MISMATCH" ? "conflicted" : "unsupported");
+
+    area.innerHTML = `
+        <section class="panel result-panel">
+            <div class="result-header">
+                <div>
+                    <p class="eyebrow">PRODUCT INTELLIGENCE</p>
+                    <h2>${shortDescription}</h2>
+                    <p class="muted">
+                        ${manufacturer} · MPN: ${mpn}
+                    </p>
                 </div>
-
+                <span class="badge ${trustClass}">${trustLabel}</span>
             </div>
 
+            <div class="result-grid">
+                <div class="result-attribute">
+                    <span>Manufacturer</span>
+                    <strong>${manufacturer}</strong>
+                    <small>Validation: ${mfrStatus} <span class="badge ${mfrStatusClass}" style="padding: 2px 4px; font-size: 8px;">${mfrStatus}</span></small>
+                </div>
+
+                <div class="result-attribute">
+                    <span>Brand</span>
+                    <strong>${brand}</strong>
+                    <small>Validation: ${brandStatus} <span class="badge ${brandStatusClass}" style="padding: 2px 4px; font-size: 8px;">${brandStatus}</span></small>
+                </div>
+
+                <div class="result-attribute">
+                    <span>MPN</span>
+                    <strong>${row.pred_mpn || mpn}</strong>
+                    <small>Validation: ${item.validation_statuses?.mpn || "UNCHECKED"}</small>
+                </div>
+
+                <div class="result-attribute">
+                    <span>Classpath</span>
+                    <strong>${classpath}</strong>
+                    <small>Validation: ${classpathStatus} <span class="badge ${classpathStatusClass}" style="padding: 2px 4px; font-size: 8px;">${classpathStatus}</span></small>
+                </div>
+
+                <div class="result-attribute">
+                    <span>AI Confidence</span>
+                    <strong>${confidence}%</strong>
+                    <small>Overall Validation: ${validationScore}%</small>
+                </div>
+
+                <div class="result-attribute">
+                    <span>Traceable Source</span>
+                    <strong>${item.source_url ? `<a href="${item.source_url}" target="_blank" style="color:var(--text-light)">Manufacturer link</a>` : "None"}</strong>
+                    <small>Ground truth source</small>
+                </div>
+            </div>
+
+            <div class="evidence-strip">
+                <strong>Evidence captured</strong>
+                <span>${row.evidence || "No evidence registered."}</span>
+            </div>
+
+            <div class="result-actions">
+                <button
+                    class="primary-button"
+                    onclick="goToPage('Evidence')"
+                >
+                    View Evidence
+                </button>
+                <button
+                    class="secondary-button"
+                    onclick="goToPage('Review Queue')"
+                >
+                    Send to Review
+                </button>
+            </div>
         </section>
     `;
 
-    const stages = [
-        "Reading AI candidate records...",
-        "Normalizing candidate values...",
-        "Checking LOV / UOM rules...",
-        "Checking evidence and contradictions...",
-        "Preparing trust decisions..."
-    ];
-
-    const timer = setInterval(() => {
-
-        progress += 20;
-
-        const progressBar =
-            document.getElementById("batchProgress");
-
-        const stage =
-            document.getElementById("batchStage");
-
-        if (progressBar) {
-            progressBar.style.width = `${progress}%`;
-        }
-
-        if (stage) {
-            stage.textContent =
-                stages[Math.min(progress / 20 - 1, stages.length - 1)];
-        }
-
-        if (progress >= 100) {
-
-            clearInterval(timer);
-
-            area.innerHTML = `
-                <section class="panel result-panel">
-
-                    <div class="result-header">
-
-                        <div>
-                            <p class="eyebrow">
-                                PROCESSING COMPLETE
-                            </p>
-
-                            <h2>
-                                Candidate records ready for validation
-                            </h2>
-
-                            <p class="muted">
-                                ${getMockProducts().length} records loaded from
-                                the AI extraction payload.
-                            </p>
-                        </div>
-
-                        <span class="badge verified">
-                            ✓ COMPLETE
-                        </span>
-
-                    </div>
-
-                    <div class="result-grid">
-
-                        <div class="result-attribute">
-                            <span>AI records</span>
-                            <strong>${getMockProducts().length}</strong>
-                            <small>Loaded successfully</small>
-                        </div>
-
-                        <div class="result-attribute">
-                            <span>Manufacturer candidates</span>
-                            <strong>${
-                                getMockProducts().filter(
-                                    item => item.csv_row?.pred_manufacturer
-                                ).length
-                            }</strong>
-                            <small>Non-empty predictions</small>
-                        </div>
-
-                        <div class="result-attribute">
-                            <span>Average AI confidence</span>
-                            <strong>${Math.round(
-                                getMockProducts().reduce(
-                                    (sum, item) =>
-                                        sum + Number(item.csv_row?.confidence || 0),
-                                    0
-                                ) / Math.max(getMockProducts().length, 1) * 100
-                            )}%</strong>
-                            <small>Candidate confidence only</small>
-                        </div>
-
-                        <div class="result-attribute">
-                            <span>Final trust</span>
-                            <strong>PENDING</strong>
-                            <small>Awaiting validation layer</small>
-                        </div>
-
-                    </div>
-
-                    <div class="result-actions">
-
-                        <button
-                            class="primary-button"
-                            onclick="goToPage('Products')"
-                        >
-                            View Products
-                        </button>
-
-                        <button
-                            class="secondary-button"
-                            onclick="goToPage('Trust Audit')"
-                        >
-                            View Trust Audit
-                        </button>
-
-                    </div>
-
-                </section>
-            `;
-        }
-
-    }, 350);
+    area.scrollIntoView({ behavior: "smooth", block: "start" });
 }
-
-
-/* ---------------------------------------------------------
-   LOAD JSON AFTER THE ORIGINAL APP IS READY
---------------------------------------------------------- */
-
-loadSourceTrueMockData();
