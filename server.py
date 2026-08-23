@@ -74,7 +74,9 @@ async def global_exception_handler(request, exc: Exception):
 # Pre-populate state from predictions CSV if processed_state.json doesn't exist
 def init_state():
     if not STATE_FILE_PATH.exists():
-        predictions_csv = PROJECT_ROOT / "data/cleaned/ai_predictions.csv"
+        predictions_csv = PROJECT_ROOT / "data/ai_predictions.csv"
+        if not predictions_csv.exists():
+            predictions_csv = PROJECT_ROOT / "data/cleaned/ai_predictions.csv"
         if predictions_csv.exists():
             try:
                 gt_db = load_ground_truth()
@@ -94,7 +96,7 @@ def init_state():
                         )
                         # Retain actual predicted values from CSV if they were loaded
                         for key in ["pred_manufacturer", "pred_brand", "pred_mpn", "pred_classpath", "pred_short_description", "evidence", "confidence", "trust_state"]:
-                            if row.get(key):
+                            if key in row and row[key] is not None:
                                 if key == "confidence":
                                     item["csv_row"][key] = float(row[key])
                                 else:
@@ -250,25 +252,30 @@ def upload_dataset(file: UploadFile = File(...)):
         raise HTTPException(400, f"Missing required columns. Found headers: {headers}. Need columns representing MPN and Description.")
         
     gt_db = load_ground_truth()
-    processed_items = []
     
-    for row in rows:
+    from concurrent.futures import ThreadPoolExecutor
+    
+    def process_row(row):
         mpn = str(row.get(mpn_col) or "").strip()
         desc = str(row.get(desc_col) or "").strip()
         if not mpn or not desc:
-            continue
+            return None
             
         mfr = str(row.get(mfr_col) or "").strip()
         brand = str(row.get(brand_col) or "").strip()
         
-        item = process_product(
+        return process_product(
             mfg_part_num=mpn,
             part_desc=desc,
             distributor=mfr,
             brand_field=brand,
             gt_db=gt_db
         )
-        processed_items.append(item)
+        
+    with ThreadPoolExecutor() as executor:
+        results = list(executor.map(process_row, rows))
+        
+    processed_items = [item for item in results if item is not None]
         
     # Save the processed items to local state (replaces previous batch)
     save_state(processed_items)
@@ -515,6 +522,13 @@ def export_delivery_format():
         media_type="text/csv",
         headers={"Content-Disposition": "attachment; filename=sourcetrue_enriched_delivery.csv"}
     )
+
+@app.api_route("/{path_name:path}", methods=["GET", "POST", "PUT", "DELETE"])
+def catch_all(path_name: str):
+    return {
+        "received_path": path_name,
+        "message": "Catch-all route triggered"
+    }
 
 if __name__ == "__main__":
     uvicorn.run("server:app", host="localhost", port=8000, reload=True)

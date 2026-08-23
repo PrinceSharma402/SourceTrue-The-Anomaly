@@ -2455,36 +2455,7 @@ document.addEventListener("click", function (event) {
 let sourceTrueMockData = null;
 let sourceTrueDataStatus = "LOADING";
 
-async function loadSourceTrueMockData() {
-    try {
-        const response = await fetch("/api/products", {
-            cache: "no-store"
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        if (Array.isArray(data)) {
-            sourceTrueMockData = { items: data };
-        } else {
-            sourceTrueMockData = data;
-        }
-        sourceTrueDataStatus = "READY";
-
-        console.log(
-            `SourceTrue mock AI data loaded: ${sourceTrueMockData.items?.length || 0} items`
-        );
-    } catch (error) {
-        sourceTrueDataStatus = "ERROR";
-
-        console.warn(
-            "SourceTrue could not load database from /api/products.",
-            error
-        );
-    }
-}
+// loadSourceTrueMockData is defined at the bottom under Global State and Loader to prevent duplicates.
 
 function getMockProductByMPN(mpn) {
     if (!sourceTrueMockData?.items) return null;
@@ -2865,7 +2836,15 @@ async function runLiveBatchProcessing() {
         });
 
         if (!response.ok) {
-            throw new Error("Default pipeline run failed");
+            let errMsg = "Default pipeline run failed";
+            try {
+                const err = await response.json();
+                errMsg = err.detail || err.details || err.error || errMsg;
+                if (typeof errMsg === "object") errMsg = JSON.stringify(errMsg);
+            } catch (e) {
+                // Not JSON or empty body
+            }
+            throw new Error(errMsg);
         }
 
         const data = await response.json();
@@ -2922,8 +2901,15 @@ async function startBatchProcessing(file) {
         });
 
         if (!response.ok) {
-            const err = await response.json();
-            throw new Error(err.detail || "Upload failed");
+            let errMsg = "Upload failed";
+            try {
+                const err = await response.json();
+                errMsg = err.detail || err.details || err.error || errMsg;
+                if (typeof errMsg === "object") errMsg = JSON.stringify(errMsg);
+            } catch (e) {
+                // Not JSON or empty body
+            }
+            throw new Error(errMsg);
         }
 
         const data = await response.json();
