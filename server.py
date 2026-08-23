@@ -523,13 +523,10 @@ def export_delivery_format():
         headers={"Content-Disposition": "attachment; filename=sourcetrue_enriched_delivery.csv"}
     )
 
-from fastapi import Request
-
 @app.api_route("/{path_name:path}", methods=["GET", "POST", "PUT", "DELETE"])
-def catch_all(request: Request, path_name: str):
+def catch_all(path_name: str):
     return {
         "received_path": path_name,
-        "headers": dict(request.headers),
         "message": "Catch-all route triggered"
     }
 
