@@ -7,10 +7,18 @@ import pandas as pd
 from extraction import extract_attributes
 
 # Configuration & Paths
-GROUND_TRUTH_PATH = Path("data/reference/dishwasher_ground_truth.csv")
-MANUAL_GT_PATH = Path("data/reference/manual_ground_truth.csv")
-STATE_FILE_PATH = Path("data/cleaned/processed_state.json")
-DELIVERY_TEMPLATE_PATH = Path("data/reference/Unihack_ Expected Output - Delivery Format.csv")
+PROJECT_ROOT = Path(__file__).parent.resolve()
+IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"))
+
+GROUND_TRUTH_PATH = PROJECT_ROOT / "data/reference/dishwasher_ground_truth.csv"
+MANUAL_GT_PATH = PROJECT_ROOT / "data/reference/manual_ground_truth.csv"
+DELIVERY_TEMPLATE_PATH = PROJECT_ROOT / "data/reference/Unihack_ Expected Output - Delivery Format.csv"
+
+if IS_VERCEL:
+    STATE_FILE_PATH = Path("/tmp/processed_state.json")
+else:
+    STATE_FILE_PATH = PROJECT_ROOT / "data/cleaned/processed_state.json"
+
 
 # Pluggable modular hooks (can be extended/overridden later)
 def normalize_manufacturer(value: str) -> str:

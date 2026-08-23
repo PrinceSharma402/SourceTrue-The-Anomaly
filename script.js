@@ -2457,7 +2457,7 @@ let sourceTrueDataStatus = "LOADING";
 
 async function loadSourceTrueMockData() {
     try {
-        const response = await fetch("mock_ai_predictions_output.json", {
+        const response = await fetch("/api/products", {
             cache: "no-store"
         });
 
@@ -2465,7 +2465,12 @@ async function loadSourceTrueMockData() {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        sourceTrueMockData = await response.json();
+        const data = await response.json();
+        if (Array.isArray(data)) {
+            sourceTrueMockData = { items: data };
+        } else {
+            sourceTrueMockData = data;
+        }
         sourceTrueDataStatus = "READY";
 
         console.log(
@@ -2475,8 +2480,7 @@ async function loadSourceTrueMockData() {
         sourceTrueDataStatus = "ERROR";
 
         console.warn(
-            "SourceTrue could not load mock_ai_predictions_output.json. " +
-            "Keep the JSON file in the same folder as index.html/script.js and run with Live Server.",
+            "SourceTrue could not load database from /api/products.",
             error
         );
     }
@@ -3101,7 +3105,7 @@ let liveProductsData = [];
 
 async function loadSourceTrueMockData() {
     try {
-        const response = await fetch("mock_ai_predictions_output.json", {
+        const response = await fetch("/api/products", {
             cache: "no-store"
         });
 
@@ -3109,7 +3113,12 @@ async function loadSourceTrueMockData() {
             throw new Error(`HTTP ${response.status}`);
         }
 
-        sourceTrueMockData = await response.json();
+        const data = await response.json();
+        if (Array.isArray(data)) {
+            sourceTrueMockData = { items: data };
+        } else {
+            sourceTrueMockData = data;
+        }
         liveProductsData = sourceTrueMockData.items || [];
         sourceTrueDataStatus = "READY";
         console.log(`SourceTrue live data loaded: ${liveProductsData.length} items`);
@@ -3123,7 +3132,7 @@ async function loadSourceTrueMockData() {
         }
     } catch (error) {
         sourceTrueDataStatus = "ERROR";
-        console.warn("SourceTrue could not load database.", error);
+        console.warn("SourceTrue could not load database from /api/products.", error);
     }
 }
 

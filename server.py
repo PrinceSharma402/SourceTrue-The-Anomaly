@@ -20,15 +20,61 @@ from pipeline import (
     map_taxonomy,
     generate_descriptions,
     STATE_FILE_PATH,
-    DELIVERY_TEMPLATE_PATH
+    DELIVERY_TEMPLATE_PATH,
+    PROJECT_ROOT,
+    IS_VERCEL
 )
 
 app = FastAPI(title="SourceTrue - Product Enrichment & Trust Validation")
 
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+import logging
+
+logger = logging.getLogger("server")
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request, exc: StarletteHTTPException):
+    logger.exception("HTTPException occurred: %s", str(exc))
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "success": False,
+            "error": "HTTP error occurred",
+            "details": exc.detail
+        }
+    )
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(request, exc: RequestValidationError):
+    logger.exception("RequestValidationError occurred: %s", str(exc))
+    return JSONResponse(
+        status_code=422,
+        content={
+            "success": False,
+            "error": "Validation error occurred",
+            "details": exc.errors()
+        }
+    )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc: Exception):
+    logger.exception("Exception occurred: %s", str(exc))
+    return JSONResponse(
+        status_code=500,
+        content={
+            "success": False,
+            "error": "Pipeline execution failed",
+            "details": str(exc)
+        }
+    )
+
+
 # Pre-populate state from predictions CSV if processed_state.json doesn't exist
 def init_state():
     if not STATE_FILE_PATH.exists():
-        predictions_csv = Path("data/cleaned/ai_predictions.csv")
+        predictions_csv = PROJECT_ROOT / "data/cleaned/ai_predictions.csv"
         if predictions_csv.exists():
             try:
                 gt_db = load_ground_truth()
@@ -103,15 +149,15 @@ init_state()
 
 @app.get("/")
 def get_index():
-    return FileResponse("index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+    return FileResponse(PROJECT_ROOT / "index.html", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
 
 @app.get("/script.js")
 def get_script():
-    return FileResponse("script.js", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+    return FileResponse(PROJECT_ROOT / "script.js", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
 
 @app.get("/style1.css")
 def get_style():
-    return FileResponse("style1.css", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
+    return FileResponse(PROJECT_ROOT / "style1.css", headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"})
 
 @app.get("/mock_ai_predictions_output.json")
 def get_mock_json():
@@ -228,7 +274,7 @@ def upload_dataset(file: UploadFile = File(...)):
     save_state(processed_items)
     
     # Update data/cleaned/ai_predictions.csv as pipeline target
-    predictions_csv = Path("data/cleaned/ai_predictions.csv")
+    predictions_csv = Path("/tmp/ai_predictions.csv") if IS_VERCEL else PROJECT_ROOT / "data/cleaned/ai_predictions.csv"
     predictions_csv.parent.mkdir(parents=True, exist_ok=True)
     with open(predictions_csv, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(
@@ -251,55 +297,74 @@ def upload_dataset(file: UploadFile = File(...)):
 @app.post("/api/process-default")
 def process_default():
     """Runs pipeline on data/sample_products.tsv as default run."""
-    tsv_path = Path("data/sample_products.tsv")
-    if not tsv_path.exists():
-        raise HTTPException(404, "Default dataset sample_products.tsv not found")
-        
-    rows = []
-    with open(tsv_path, encoding="utf-8") as f:
-        reader = csv.DictReader(f, delimiter="\t")
-        for r in reader:
-            rows.append(dict(r))
+    try:
+        tsv_path = PROJECT_ROOT / "data/sample_products.tsv"
+        if not tsv_path.exists():
+            raise HTTPException(404, "Default dataset sample_products.tsv not found")
             
-    gt_db = load_ground_truth()
-    processed_items = []
-    
-    for row in rows:
-        mpn = row.get("Mfg_Part_Num", "").strip()
-        desc = row.get("Part_Desc", "").strip()
-        if not mpn or not desc:
-            continue
-        mfr = row.get("Part_Manuf", "").strip()
-        brand = row.get("E1_Brand", "").strip()
+        rows = []
+        with open(tsv_path, encoding="utf-8") as f:
+            reader = csv.DictReader(f, delimiter="\t")
+            for r in reader:
+                rows.append(dict(r))
+                
+        gt_db = load_ground_truth()
+        processed_items = []
         
-        item = process_product(
-            mfg_part_num=mpn,
-            part_desc=desc,
-            distributor=mfr,
-            brand_field=brand,
-            gt_db=gt_db
-        )
-        processed_items.append(item)
+        # Run AI extraction in parallel to prevent Vercel serverless timeout (10s limit)
+        from concurrent.futures import ThreadPoolExecutor
         
-    save_state(processed_items)
-    
-    predictions_csv = Path("data/cleaned/ai_predictions.csv")
-    with open(predictions_csv, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(
-            f,
-            fieldnames=["Mfg_Part_Num", "Part_Desc", "pred_manufacturer", "pred_brand", "pred_mpn", "pred_classpath", "pred_short_description", "evidence", "confidence", "trust_state"]
-        )
-        writer.writeheader()
-        for item in processed_items:
-            writer.writerow(item["csv_row"])
+        def run_enrichment(row):
+            mpn = row.get("Mfg_Part_Num", "").strip()
+            desc = row.get("Part_Desc", "").strip()
+            if not mpn or not desc:
+                return None
+            mfr = row.get("Part_Manuf", "").strip()
+            brand = row.get("E1_Brand", "").strip()
             
-    metrics = calculate_batch_metrics(processed_items)
-    return {
-        "status": "COMPLETED",
-        "filename": "sample_products.tsv",
-        "metrics": metrics,
-        "items": processed_items
-    }
+            return process_product(
+                mfg_part_num=mpn,
+                part_desc=desc,
+                distributor=mfr,
+                brand_field=brand,
+                gt_db=gt_db
+            )
+            
+        with ThreadPoolExecutor() as executor:
+            results = list(executor.map(run_enrichment, rows))
+            
+        processed_items = [item for item in results if item is not None]
+        
+        save_state(processed_items)
+        
+        predictions_csv = Path("/tmp/ai_predictions.csv") if IS_VERCEL else PROJECT_ROOT / "data/cleaned/ai_predictions.csv"
+        predictions_csv.parent.mkdir(parents=True, exist_ok=True)
+        with open(predictions_csv, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(
+                f,
+                fieldnames=["Mfg_Part_Num", "Part_Desc", "pred_manufacturer", "pred_brand", "pred_mpn", "pred_classpath", "pred_short_description", "evidence", "confidence", "trust_state"]
+            )
+            writer.writeheader()
+            for item in processed_items:
+                writer.writerow(item["csv_row"])
+                
+        metrics = calculate_batch_metrics(processed_items)
+        return {
+            "status": "COMPLETED",
+            "filename": "sample_products.tsv",
+            "metrics": metrics,
+            "items": processed_items
+        }
+    except Exception as e:
+        logger.exception("Error in process_default: %s", str(e))
+        return JSONResponse(
+            status_code=500,
+            content={
+                "ok": False,
+                "error": "Pipeline Error",
+                "detail": str(e)
+            }
+        )
 
 class ResolveReviewRequest(BaseModel):
     mpn: str

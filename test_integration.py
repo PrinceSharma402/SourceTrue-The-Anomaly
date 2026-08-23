@@ -145,3 +145,18 @@ def test_export_delivery_format():
     rows = list(reader)
     assert len(rows) == 1
     assert rows[0][headers.index("Mfg_Part_Num")] == "PDSH4816AF"
+
+def test_process_default_error(monkeypatch):
+    """Tests that process-default returns a structured JSON error response on exception."""
+    def mock_load_ground_truth():
+        raise RuntimeError("Simulated Database Connection Failure")
+    
+    monkeypatch.setattr("server.load_ground_truth", mock_load_ground_truth)
+    
+    response = client.post("/api/process-default")
+    assert response.status_code == 500
+    data = response.json()
+    assert data["ok"] is False
+    assert data["error"] == "Pipeline Error"
+    assert "Simulated Database Connection Failure" in data["detail"]
+
